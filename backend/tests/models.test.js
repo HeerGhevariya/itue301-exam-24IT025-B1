@@ -76,6 +76,15 @@ test('Appointment schema persists appointment number, references, enums, dates, 
   assert.equal(Appointment.schema.path('appointmentNo').options.unique, true)
   assert.equal(Appointment.schema.path('doctorId').options.ref, 'Doctor')
   assert.equal(Appointment.schema.path('date').instance, 'Date')
+  assert.equal(Appointment.schema.path('fee').options.required, true)
+  assert.equal(new Appointment({
+    appointmentNo: 'MS124',
+    patientId,
+    doctorId,
+    date: new Date('2027-01-01T00:00:00.000Z'),
+    timeSlot: '09:00',
+    fee: 0,
+  }).validateSync().errors.fee.kind, 'min')
   assert.equal(Appointment.schema.options.timestamps, true)
 
   const indexes = Appointment.schema.indexes().map(([fields]) => fields)

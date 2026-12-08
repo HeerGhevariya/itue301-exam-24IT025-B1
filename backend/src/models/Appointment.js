@@ -29,7 +29,7 @@ const appointmentSchema = new mongoose.Schema(
       enum: ['booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'],
       default: 'booked',
     },
-    fee: { type: Number, min: 0 },
+    fee: { type: Number, required: true, min: 1 },
   },
   { timestamps: true, collection: 'appointments' },
 )

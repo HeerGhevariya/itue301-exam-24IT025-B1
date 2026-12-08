@@ -8,7 +8,7 @@ function ProtectedRoute({ children, role }) {
     return <Navigate to="/" replace />
   }
 
-  if (role && userRole !== role) {
+  if (role && userRole !== role && userRole !== 'admin') {
     return <Navigate to="/my-appointments" replace />
   }
 

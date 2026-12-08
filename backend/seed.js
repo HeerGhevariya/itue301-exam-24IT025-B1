@@ -7,9 +7,9 @@ const Doctor = require('./src/models/Doctor')
 const User = require('./src/models/User')
 
 const doctors = [
-  { name: 'Asha Patel', specialization: 'Cardiology', consultationFee: 1200, isAvailable: true },
-  { name: 'Rohan Shah', specialization: 'Dermatology', consultationFee: 900, isAvailable: false },
-  { name: 'Meera Joshi', specialization: 'Pediatrics', consultationFee: 750, isAvailable: true },
+  { name: 'Asha Patel', specialization: 'Cardiology', consultationFee: 1000, isAvailable: true },
+  { name: 'Rohan Shah', specialization: 'Dermatology', consultationFee: 1000, isAvailable: false },
+  { name: 'Meera Joshi', specialization: 'Pediatrics', consultationFee: 1000, isAvailable: true },
 ]
 
 async function seed() {

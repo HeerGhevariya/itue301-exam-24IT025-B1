@@ -27,13 +27,23 @@ function LoginPage() {
       }
 
       if (token) {
-        return <Navigate to={role === 'doctor' ? '/doctor' : '/book'} replace />
+        return (
+          <Navigate
+            to={role === 'doctor' || role === 'admin' ? '/doctor' : '/book'}
+            replace
+          />
+        )
       }
 
       login(session)
-      navigate(session.role === 'doctor' ? '/doctor' : '/book', {
-        replace: true,
-      })
+      navigate(
+        session.role === 'doctor' || session.role === 'admin'
+          ? '/doctor'
+          : '/book',
+        {
+          replace: true,
+        },
+      )
     } catch (requestError) {
       setError(requestError.message || 'Unable to sign in. Please try again.')
     } finally {
@@ -60,7 +70,7 @@ function LoginPage() {
         <div className="panel-heading">
           <span className="section-kicker">WELCOME TO MEDISLOT</span>
           <h2>Sign in to continue</h2>
-          <p>Use your patient or doctor account.</p>
+          <p>Use your patient, doctor, or admin account.</p>
         </div>
 
         <form className="form-stack" onSubmit={handleSubmit}>

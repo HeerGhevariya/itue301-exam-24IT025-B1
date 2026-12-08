@@ -21,7 +21,9 @@ function NavBar() {
           <>
             <Link to="/book">Book a visit</Link>
             <Link to="/my-appointments">My appointments</Link>
-            {role === 'doctor' && <Link to="/doctor">Doctor panel</Link>}
+            {(role === 'doctor' || role === 'admin') && (
+              <Link to="/doctor">Doctor panel</Link>
+            )}
             <span className="nav-user">{user?.name || 'Patient'}</span>
             <button className="nav-logout" type="button" onClick={logout}>
               Log out

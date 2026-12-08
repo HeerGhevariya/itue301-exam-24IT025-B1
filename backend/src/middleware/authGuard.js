@@ -14,7 +14,7 @@ module.exports = function authGuard(req, res, next) {
     if (
       typeof payload !== 'object' ||
       typeof payload.id !== 'string' ||
-      !['patient', 'doctor'].includes(payload.role)
+      !['patient', 'doctor', 'admin'].includes(payload.role)
     ) {
       return res.status(401).json({ success: false, message: 'Invalid or expired token.' })
     }

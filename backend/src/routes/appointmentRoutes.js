@@ -14,6 +14,12 @@ router.post(
   appointmentController.bookAppointment,
 )
 router.get('/my', authGuard, authorize('patient'), appointmentController.listMyAppointments)
+router.get(
+  '/doctor',
+  authGuard,
+  authorize('doctor'),
+  appointmentController.listDoctorAppointments,
+)
 router.patch(
   '/:id/cancel',
   authGuard,

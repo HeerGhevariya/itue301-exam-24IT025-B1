@@ -54,9 +54,12 @@ function BookAppointmentPage() {
   }, [])
 
   const selectedDoctor = doctors.find((doctor) => doctor._id === doctorId)
-  const doctorFee = Number(selectedDoctor?.consultationFee) || 0
-  const payableFee =
-    visitType === 'video' ? Math.round(doctorFee * 0.8) : doctorFee
+  const doctorFee = Number(selectedDoctor?.consultationFee)
+  const hasValidFee = Number.isFinite(doctorFee) && doctorFee >= 100 && doctorFee <= 5000
+  let payableFee = null
+  if (hasValidFee) {
+    payableFee = visitType === 'video' ? Math.round(doctorFee * 0.8) : doctorFee
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -186,15 +189,23 @@ function BookAppointmentPage() {
                 Appointment booked. Your appointment number is {appointmentNo}.
               </p>
             )}
+            {selectedDoctor && !hasValidFee && (
+              <p className="form-error" role="alert">
+                This doctor’s consultation fee is unavailable. Please contact the clinic.
+              </p>
+            )}
 
             <div className="fee-summary">
               <span>Payable fee</span>
-              <strong>₹{payableFee}</strong>
+              <strong>{payableFee === null ? '—' : `₹${payableFee}`}</strong>
             </div>
 
             <button
               className="button button-primary button-full"
-              disabled={submitting || loadingDoctors || doctors.length === 0}
+              disabled={
+                submitting || loadingDoctors || doctors.length === 0 ||
+                (Boolean(selectedDoctor) && !hasValidFee)
+              }
             >
               {submitting ? 'Booking…' : 'Confirm appointment'}
             </button>
