@@ -27,7 +27,9 @@ export async function apiRequest(path, { token, ...options } = {}) {
       payload?.message ||
       payload?.error ||
       `The request failed with status ${response.status}.`
-    throw new Error(message)
+    const error = new Error(message)
+    error.status = response.status
+    throw error
   }
 
   return payload?.data ?? payload

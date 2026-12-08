@@ -540,6 +540,20 @@ a {
   white-space: nowrap;
 }
 
+.appointment-filters {
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.booking-success {
+  margin: 0;
+  color: #16786f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .appointment-list {
   display: grid;
   gap: 14px;
@@ -759,6 +773,10 @@ a {
   }
 
   .booking-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .appointment-filters {
     grid-template-columns: 1fr;
   }
 

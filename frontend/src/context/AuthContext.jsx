@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { AuthContext } from './authContext.js'
 
 export function AuthProvider({ children }) {
@@ -16,9 +16,9 @@ export function AuthProvider({ children }) {
     })
   }
 
-  function logout() {
+  const logout = useCallback(() => {
     setSession({ user: null, token: null, role: null })
-  }
+  }, [])
 
   const value = { ...session, login, logout }
 

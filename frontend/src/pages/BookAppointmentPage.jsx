@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
 import { apiRequest } from '../lib/api.js'
 
@@ -16,7 +15,6 @@ const timeSlots = [
 
 function BookAppointmentPage() {
   const { token } = useAuth()
-  const navigate = useNavigate()
   const [doctors, setDoctors] = useState([])
   const [doctorId, setDoctorId] = useState('')
   const [date, setDate] = useState('')
@@ -25,6 +23,7 @@ function BookAppointmentPage() {
   const [loadingDoctors, setLoadingDoctors] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [appointmentNo, setAppointmentNo] = useState('')
 
   useEffect(() => {
     let active = true
@@ -63,14 +62,15 @@ function BookAppointmentPage() {
     event.preventDefault()
     setSubmitting(true)
     setError('')
+    setAppointmentNo('')
 
     try {
-      await apiRequest('/appointments', {
+      const result = await apiRequest('/appointments', {
         method: 'POST',
         token,
         body: JSON.stringify({ doctorId, date, timeSlot, visitType }),
       })
-      navigate('/my-appointments')
+      setAppointmentNo(result?.appointment?.appointmentNo || result?.appointmentNo)
     } catch (requestError) {
       setError(requestError.message || 'Unable to book this appointment.')
     } finally {
@@ -181,6 +181,11 @@ function BookAppointmentPage() {
             </fieldset>
 
             {error && <p className="form-error" role="alert">{error}</p>}
+            {appointmentNo && (
+              <p className="booking-success" role="status">
+                Appointment booked. Your appointment number is {appointmentNo}.
+              </p>
+            )}
 
             <div className="fee-summary">
               <span>Payable fee</span>

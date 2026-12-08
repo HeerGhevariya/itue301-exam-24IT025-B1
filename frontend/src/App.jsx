@@ -16,42 +16,42 @@ function App() {
         <div className="app-shell">
           <NavBar />
           <main className="page-content">
-            <Suspense
-              fallback={
-                <div className="page-loading" role="status">
-                  Loading doctor panel…
-                </div>
-              }
-            >
-              <Routes>
-                <Route path="/" element={<LoginPage />} />
-                <Route
-                  path="/book"
-                  element={
-                    <ProtectedRoute>
-                      <BookAppointmentPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/my-appointments"
-                  element={
-                    <ProtectedRoute>
-                      <MyAppointmentsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/doctor"
-                  element={
-                    <ProtectedRoute role="doctor">
+            <Routes>
+              <Route path="/" element={<LoginPage />} />
+              <Route
+                path="/book"
+                element={
+                  <ProtectedRoute>
+                    <BookAppointmentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/my-appointments"
+                element={
+                  <ProtectedRoute>
+                    <MyAppointmentsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/doctor"
+                element={
+                  <ProtectedRoute role="doctor">
+                    <Suspense
+                      fallback={
+                        <div className="page-loading" role="status">
+                          Loading doctor tools…
+                        </div>
+                      }
+                    >
                       <DoctorPanel />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
+                    </Suspense>
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
           </main>
         </div>
       </AuthProvider>

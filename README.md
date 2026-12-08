@@ -83,13 +83,18 @@ It does not expose hypermedia controls (HATEOAS), so it does not reach Level 3.
 
 ## Production bundle-size measurements
 
-Fill these values from the production build output.
+Measured with `npm --prefix frontend run build`, using the same source once with
+`DoctorPanel` eagerly imported and once with the lazy route enabled.
 
-| Bundle | Size |
-| --- | ---: |
-| Main bundle | TBD |
-| DoctorPanel lazy-loaded chunk | TBD |
-| CSS | TBD |
+| Build | Main JS bundle | DoctorPanel chunk |
+| --- | ---: | ---: |
+| Before lazy loading | 256.63 kB (80.27 kB gzip) | Included in main bundle |
+| After lazy loading | 257.84 kB (80.92 kB gzip) | 0.79 kB (0.38 kB gzip) |
+
+The doctor panel is emitted as a separate chunk and is requested only when its
+route renders. Since the panel is currently a small placeholder, the lazy-loading
+runtime slightly increases the main bundle by 1.21 kB (0.65 kB gzip) rather than
+reducing its measured size.
 
 ## Cache response-time measurements
 

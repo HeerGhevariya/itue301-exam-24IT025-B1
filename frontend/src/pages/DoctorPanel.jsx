@@ -11,8 +11,8 @@ function DoctorPanel() {
       </div>
       <div className="empty-state doctor-panel-state">
         <span className="empty-state-icon" aria-hidden="true">✚</span>
-        <h2>Your visit queue will appear here</h2>
-        <p>Patient appointment management is coming in the next task.</p>
+        <h2>Status updates will appear here</h2>
+        <p>There are no patient status updates to show yet.</p>
       </div>
     </section>
   )
