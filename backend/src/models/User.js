@@ -11,11 +11,7 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
     password: { type: String, required: true, select: false },
-    phone: {
-      type: String,
-      trim: true,
-      match: /^\d{10}$/,
-    },
+    phone: { type: String, trim: true, match: /^\d{10}$/ },
     role: {
       type: String,
       enum: ['patient', 'doctor', 'admin'],

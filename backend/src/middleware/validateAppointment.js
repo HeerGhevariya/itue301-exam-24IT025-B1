@@ -12,22 +12,20 @@ const allowedTimeSlots = new Set([
 ])
 const allowedVisitTypes = new Set(['in-person', 'video'])
 
-function localDateString(date) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
+function utcDateString(date) {
+  return date.toISOString().slice(0, 10)
 }
 
 module.exports = function validateAppointment(req, res, next) {
   const body = req.body
   const validDateFormat =
     typeof body?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.date)
-  const parsedDate = validDateFormat ? new Date(`${body.date}T00:00:00`) : null
+  const parsedDate = validDateFormat ? new Date(`${body.date}T00:00:00.000Z`) : null
   const isValidDate =
     parsedDate &&
     !Number.isNaN(parsedDate.getTime()) &&
-    localDateString(parsedDate) === body.date
+    utcDateString(parsedDate) === body.date
+  const today = utcDateString(new Date())
 
   if (
     !body ||
@@ -35,9 +33,9 @@ module.exports = function validateAppointment(req, res, next) {
     Array.isArray(body) ||
     !mongoose.isValidObjectId(body.doctorId) ||
     !isValidDate ||
-    body.date < localDateString(new Date()) ||
+    body.date < today ||
     !allowedTimeSlots.has(body.timeSlot) ||
-    !allowedVisitTypes.has(body.visitType)
+    (body.visitType !== undefined && !allowedVisitTypes.has(body.visitType))
   ) {
     return res.status(400).json({
       success: false,

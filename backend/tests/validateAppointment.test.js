@@ -4,7 +4,7 @@ const validateAppointment = require('../src/middleware/validateAppointment')
 
 const validBody = () => ({
   doctorId: '507f1f77bcf86cd799439011',
-  date: new Date().toLocaleDateString('en-CA'),
+  date: new Date().toISOString().slice(0, 10),
   timeSlot: '09:00',
   visitType: 'in-person',
 })
@@ -63,4 +63,13 @@ test('rejects unsupported appointment slots and visit types', () => {
     assert.equal(result.statusCode, 400)
     assert.equal(result.nextCalled, false)
   }
+})
+
+test('allows visit type to use the schema default when omitted', () => {
+  const body = validBody()
+  delete body.visitType
+
+  const result = runValidation(body)
+  assert.equal(result.nextCalled, true)
+  assert.equal(result.statusCode, undefined)
 })

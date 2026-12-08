@@ -34,12 +34,12 @@ function MyAppointmentsPage() {
     }
   }, [token])
 
-  async function handleCancel(appointmentNo) {
+  async function handleCancel(appointmentId) {
     setError('')
 
     try {
       await apiRequest(
-        `/appointments/${encodeURIComponent(appointmentNo)}/cancel`,
+        `/appointments/${encodeURIComponent(appointmentId)}/cancel`,
         { method: 'PATCH', token },
       )
       const result = await apiRequest('/appointments/my', { token })
@@ -73,6 +73,7 @@ function MyAppointmentsPage() {
             <AppointmentCard
               key={appointment.appointmentNo}
               appointmentNo={appointment.appointmentNo}
+              appointmentId={appointment._id}
               doctorName={
                 appointment.doctorId?.name ||
                 appointment.doctorName ||

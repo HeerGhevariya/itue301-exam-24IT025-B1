@@ -2,6 +2,7 @@ const mongoose = require('mongoose')
 
 const appointmentSchema = new mongoose.Schema(
   {
+    appointmentNo: { type: String, required: true, unique: true },
     patientId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -9,28 +10,31 @@ const appointmentSchema = new mongoose.Schema(
     },
     doctorId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      ref: 'Doctor',
       required: true,
     },
-    date: { type: String, required: true },
-    timeSlot: { type: String, required: true },
+    date: { type: Date, required: true },
+    timeSlot: {
+      type: String,
+      enum: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'],
+      required: true,
+    },
     visitType: {
       type: String,
       enum: ['in-person', 'video'],
-      required: true,
+      default: 'in-person',
     },
     status: {
       type: String,
       enum: ['booked', 'checked-in', 'in-consultation', 'completed', 'cancelled'],
       default: 'booked',
     },
-    fee: { type: Number, required: true, min: 0 },
+    fee: { type: Number, min: 0 },
   },
-  { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } },
+  { timestamps: true, collection: 'appointments' },
 )
 
-appointmentSchema.virtual('appointmentNo').get(function appointmentNumber() {
-  return this._id.toString()
-})
+appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 })
+appointmentSchema.index({ patientId: 1, date: -1 })
 
 module.exports = mongoose.model('Appointment', appointmentSchema)

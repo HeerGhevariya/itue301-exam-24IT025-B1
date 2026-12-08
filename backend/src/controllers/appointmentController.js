@@ -1,6 +1,7 @@
+const crypto = require('node:crypto')
 const mongoose = require('mongoose')
 const Appointment = require('../models/Appointment')
-const User = require('../models/User')
+const Doctor = require('../models/Doctor')
 
 const nextStatus = {
   booked: 'checked-in',
@@ -10,21 +11,21 @@ const nextStatus = {
 
 exports.bookAppointment = async (req, res) => {
   const { doctorId, date, timeSlot, visitType } = req.body
-  const doctor = await User.findOne({ _id: doctorId, role: 'doctor' })
+  const doctor = await Doctor.findById(doctorId)
     .select('consultationFee isAvailable')
 
   if (!doctor) {
-    return res.status(404).json({ success: false, message: 'Doctor not found.' })
+    return res.status(400).json({ success: false, message: 'Doctor not found.' })
   }
   if (!doctor.isAvailable) {
-    return res.status(409).json({ success: false, message: 'This doctor is not currently available.' })
+    return res.status(400).json({ success: false, message: 'This doctor is not currently available.' })
   }
 
   const existingAppointment = await Appointment.findOne({
     doctorId,
-    date,
+    date: new Date(`${date}T00:00:00.000Z`),
     timeSlot,
-    status: { $nin: ['cancelled', 'completed'] },
+    status: { $ne: 'cancelled' },
   })
   if (existingAppointment) {
     return res.status(409).json({ success: false, message: 'This appointment slot is already booked.' })
@@ -32,12 +33,13 @@ exports.bookAppointment = async (req, res) => {
 
   const fee =
     visitType === 'video'
-      ? Math.round((doctor.consultationFee || 0) * 0.8)
-      : doctor.consultationFee || 0
+      ? Math.round(doctor.consultationFee * 0.8)
+      : doctor.consultationFee
   const appointment = await Appointment.create({
+    appointmentNo: `MS${Date.now()}${crypto.randomInt(100000, 1000000)}`,
     patientId: req.user.id,
     doctorId,
-    date,
+    date: new Date(`${date}T00:00:00.000Z`),
     timeSlot,
     visitType,
     fee,
@@ -49,15 +51,12 @@ exports.bookAppointment = async (req, res) => {
 exports.listMyAppointments = async (req, res) => {
   const appointments = await Appointment.find({ patientId: req.user.id })
     .populate('doctorId', 'name specialization')
-    .sort({ date: 1, timeSlot: 1 })
+    .sort({ date: -1 })
 
   return res.status(200).json({ success: true, data: { appointments } })
 }
 
 async function findAppointment(id) {
-  if (!mongoose.isValidObjectId(id)) {
-    return null
-  }
   return Appointment.findById(id)
 }
 
@@ -70,7 +69,7 @@ exports.cancelAppointment = async (req, res) => {
     return res.status(403).json({ success: false, message: 'You may only cancel your own appointment.' })
   }
   if (appointment.status !== 'booked') {
-    return res.status(409).json({ success: false, message: 'Only booked appointments can be cancelled.' })
+    return res.status(400).json({ success: false, message: 'Only booked appointments can be cancelled.' })
   }
 
   appointment.status = 'cancelled'
@@ -83,15 +82,17 @@ exports.advanceStatus = async (req, res) => {
   if (!appointment) {
     return res.status(404).json({ success: false, message: 'Appointment not found.' })
   }
-  if (appointment.doctorId.toString() !== req.user.id) {
+  const doctor = await Doctor.findOne({ userId: req.user.id }).select('_id')
+  if (!doctor || appointment.doctorId.toString() !== doctor._id.toString()) {
     return res.status(403).json({ success: false, message: 'You may only update your own appointments.' })
   }
 
-  const status = nextStatus[appointment.status]
-  if (!status) {
-    return res.status(409).json({ success: false, message: 'This appointment cannot move to another status.' })
+  const next = nextStatus[appointment.status]
+  const requestedStatus = req.body?.status
+  if (!next || (requestedStatus !== undefined && requestedStatus !== next)) {
+    return res.status(400).json({ success: false, message: 'Appointment status must advance one step at a time.' })
   }
-  appointment.status = status
+  appointment.status = next
   await appointment.save()
 
   return res.status(200).json({ success: true, data: { appointment } })

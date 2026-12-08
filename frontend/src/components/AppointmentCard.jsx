@@ -25,6 +25,7 @@ function formatDate(value) {
 }
 
 function AppointmentCard({
+  appointmentId,
   appointmentNo,
   doctorName,
   date,
@@ -73,7 +74,7 @@ function AppointmentCard({
           <button
             className="button button-outline button-small"
             type="button"
-            onClick={() => onCancel(appointmentNo)}
+            onClick={() => onCancel(appointmentId)}
           >
             Cancel
           </button>
