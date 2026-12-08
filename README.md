@@ -17,13 +17,37 @@ ITUE301 · Set B
 ### MongoDB and environment
 
 1. Start a local MongoDB server or create a MongoDB Atlas cluster.
-2. Copy `.env.example` to `backend/.env`.
-3. Set `MONGO_URI`, `JWT_SECRET`, and `PORT` in `backend/.env`. Never commit the real `.env`.
+2. Copy the repository-root `.env.example` to `.env` in the repository root.
+3. Set `MONGO_URI`, `JWT_SECRET`, `PORT`, and `VITE_API_URL` in the root `.env`. The backend reads the server settings, while Vite exposes only `VITE_API_URL` to the frontend. Never commit the real `.env`.
 
 ### Backend
 
-The backend must be started from `backend/` with `node server.js` (or `npm start`).
-Add the server entry point and start script as part of the backend implementation.
+From `backend/`, install dependencies and start the API:
+
+```bash
+npm install
+npm start
+```
+
+The backend reads the shared root `.env`. To add the sample doctors and doctor login, set
+`DOCTOR_SEED_EMAIL` and `DOCTOR_SEED_PASSWORD` there (the `.env.example` values are
+development examples), then run:
+
+```bash
+cd backend
+npm run seed
+```
+
+The seed script upserts three doctors and one `doctor` user, hashing the password with
+bcrypt. It does not insert appointments. MongoDB creates the `users`, `doctors`, and
+`appointments` collections when Mongoose first writes documents; creating an appointment
+through `POST /api/v1/appointments` is the way to demonstrate a real booking.
+
+To verify in MongoDB Compass, connect with the same `MONGO_URI`, refresh the database
+after seeding, and check `doctors` for three records and one unavailable doctor. Check
+`users` for the configured doctor email and `role: "doctor"`; its password is stored as a
+bcrypt hash. After booking through the API, refresh `appointments` to see the saved
+appointment document, including its generated `appointmentNo`.
 
 ### Frontend
 
@@ -35,7 +59,8 @@ npm run dev
 
 ## API Richardson maturity level
 
-Record the implemented API's Richardson Maturity Model level and supporting evidence here.
+The API reaches Level 2: it models doctors and appointments as resources and uses HTTP methods and status codes.
+It does not expose hypermedia controls (HATEOAS), so it does not reach Level 3.
 
 ## Production bundle-size measurements
 
